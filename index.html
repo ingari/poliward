@@ -127,6 +127,48 @@
     .point-history-label{font-size:13px;line-height:22.4px;word-break:keep-all;overflow-wrap:anywhere}
     .point-history-heading strong{font-size:14px;line-height:22.4px}
     @media(max-width:360px){#point-history-overlay .dialog{padding:20px}.point-history-heading{gap:6px}.point-history-date{font-size:10px}.point-history-label{font-size:12px}}
+
+    /* Floating glass navigation: CSS only; all existing tab behavior is retained. */
+    .app{isolation:isolate;--glass-bottom:12px;--glass-bottom:max(12px,env(safe-area-inset-bottom))}
+    .main{grid-column:1;grid-row:2 / 4;scroll-padding-bottom:112px}
+    .home{padding-bottom:calc(112px + var(--glass-bottom))}
+    #screen-shop,#screen-profile{padding-bottom:calc(112px + var(--glass-bottom))}
+    .short-screen{box-sizing:border-box;padding-bottom:calc(90px + var(--glass-bottom))}
+    .nav{
+      grid-column:1;grid-row:3;align-self:end;position:relative;isolation:isolate;
+      margin:8px 13px var(--glass-bottom);min-height:74px;padding:6px;
+      gap:3px;border:1px solid rgba(255,255,255,.9);border-radius:34px;
+      background:rgba(240,245,252,.96);color:#42516a;
+      box-shadow:0 12px 32px rgba(33,54,91,.14),0 3px 8px rgba(33,54,91,.06),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.55);
+      z-index:4;overflow:visible;
+    }
+    .nav::before{
+      content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+      background:linear-gradient(125deg,rgba(255,255,255,.66),rgba(255,255,255,.06) 44%,rgba(202,220,249,.18) 72%,rgba(255,255,255,.46));
+    }
+    .tab{
+      position:relative;min-height:60px;border-radius:27px;padding:5px 2px;gap:2px;
+      color:#536077;font-size:11px;font-weight:750;-webkit-tap-highlight-color:transparent;
+      transition:background .2s,color .2s,box-shadow .2s,transform .18s;
+    }
+    .tab .icon-box{width:42px;height:29px;border-radius:14px;background:transparent!important;transition:transform .2s}
+    .tab svg{width:24px;height:24px;stroke-width:1.9}
+    .tab[aria-selected="true"]{
+      color:#2859be;
+      background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(218,232,255,.74));
+      box-shadow:inset 0 1px 1px rgba(255,255,255,1),inset 0 -1px 2px rgba(111,148,209,.12),0 2px 8px rgba(62,98,160,.09);
+    }
+    .tab[aria-selected="true"] .icon-box{transform:translateY(-1px)}
+    .tab:active{transform:scale(.95)}
+    .tab:focus-visible{outline:2px solid #416ee5;outline-offset:1px}
+    @supports ((-webkit-backdrop-filter:blur(20px)) or (backdrop-filter:blur(20px))){
+      .nav{background:rgba(245,249,255,.60);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+    }
+    @media(hover:hover){.tab:not([aria-selected="true"]):hover{background:rgba(255,255,255,.5);color:#334763}}
+    @media(max-width:350px){.nav{margin-left:9px;margin-right:9px;gap:1px;padding:5px}.tab{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){.nav .tab,.nav .icon-box{transition:none}.nav .tab:active{transform:none}}
+    @media(prefers-reduced-transparency:reduce){.nav{background:#edf2fa;-webkit-backdrop-filter:none;backdrop-filter:none}.tab[aria-selected="true"]{background:#fff}}
+    @media(forced-colors:active){.nav{border:1px solid CanvasText;background:Canvas}.tab[aria-selected="true"]{outline:2px solid Highlight;color:Highlight}}
   </style>
 </head>
 <body>
