@@ -71,6 +71,33 @@
     .quiz-progress{font-size:12px;font-weight:700;color:#78869b;margin:0 0 8px}
     .quiz-choices .choice:disabled{transform:none;filter:none;cursor:default}.quiz-choices .mild:disabled{background:#e3ecff;color:#46618f}.quiz-choices .spicy:disabled{background:#fbe5e0;color:#965a50}
     .quiz-choices .choice:disabled small{color:inherit;font-size:clamp(9px,2.4vw,11px)}
+
+    .quiz-explanation{margin:14px 0 0;color:#17263d}
+    .quiz-explanation summary{cursor:pointer;list-style:none;font-size:14px;font-weight:750;padding:8px 0;min-height:36px;display:flex;align-items:center;gap:8px}
+    .quiz-explanation summary::-webkit-details-marker{display:none}
+    .quiz-explanation summary::before{content:'>';font-weight:800;display:inline-block;transition:transform .15s}
+    .quiz-explanation[open] summary::before{transform:rotate(90deg)}
+    .quiz-explanation p{margin:4px 0 2px;padding:13px 14px;border-radius:12px;background:#f3f5f9;color:#35445b;line-height:1.75;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+    .history-list{list-style:none;padding:0;margin:0}
+    .history-list li+li{border-top:1px solid #e6eaf0}
+    .point-history-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;font-size:14px;line-height:1.6}
+    .point-history-row strong{color:#416ee5;white-space:nowrap;font-size:16px}
+    .video-history-link{display:block;text-decoration:none;color:#17263d;padding:17px 0;border-radius:6px}
+    .video-history-link:hover{background:#f5f7fc}
+    .video-history-title{display:block;line-height:1.65;font-weight:700;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+    .video-history-agency{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:#68788f}
+    .history-empty{padding:20px 0;color:#68788f;font-size:14px;line-height:1.7}
+
+    .notification-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:4px 0 12px}
+    .notification-label{margin:0 0 7px;font-size:16px;font-weight:750;color:#17263d}
+    .notification-description{margin:0;color:#68788f;font-size:13px;line-height:1.6}
+    .notification-toggle{position:relative;flex:none;width:52px;height:44px;padding:0;background:transparent;border:0;border-radius:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .notification-toggle::before{content:'';position:absolute;left:0;top:7px;width:52px;height:30px;border-radius:18px;background:#cbd3df;transition:background .18s}
+    .notification-toggle span{position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #17263d26;transition:transform .18s;pointer-events:none}
+    .notification-toggle[aria-checked="true"]::before{background:#416ee5}
+    .notification-toggle[aria-checked="true"] span{transform:translateX(22px)}
+    .notification-toggle:focus-visible{outline:3px solid #8ca9f5;outline-offset:3px}
+    @media(prefers-reduced-motion:reduce){.notification-toggle::before,.notification-toggle span{transition:none}}
   </style>
 </head>
 <body>
@@ -93,7 +120,7 @@
       </section>
       <section class="screen profile-screen" id="screen-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
         <div class="user-summary profile-summary" aria-label="사용자 정보"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><div class="user-info"><p class="profile-name">User 님</p><div class="points"><span class="point-icon" aria-hidden="true">P</span><span data-point>0</span><span class="point-unit">P</span></div></div></div>
-        <div class="profile-menu" aria-label="사용자 메뉴"><button type="button">계정 관리</button><button type="button">포인트 내역</button><button type="button">영상 시청 내역</button><button type="button">설정</button><button type="button">개인정보 처리방침</button></div>
+        <div class="profile-menu" aria-label="사용자 메뉴"><button type="button">포인트 내역</button><button type="button">영상 시청 내역</button><button type="button">설정</button></div>
       </section>
     </main>
     <nav class="nav" role="tablist" aria-label="하단 메뉴">
@@ -103,12 +130,15 @@
       <button class="tab" id="tab-profile" type="button" role="tab" aria-controls="screen-profile" aria-selected="false" tabindex="-1" data-tab="profile"><span class="icon-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>사용자</button>
     </nav>
   </div>
-  <div class="overlay" id="quiz-overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog-head"><div><p class="dialog-kicker" id="dialog-level"></p><p id="quiz-progress" class="quiz-progress" aria-label="문제 진행 상황"></p><h2 id="dialog-title"></h2></div><button type="button" class="close" id="close-quiz" aria-label="퀴즈 닫기">×</button></div><div id="answers"></div><p class="feedback" id="feedback" aria-live="polite"></p><button class="quiz-next" id="next-quiz" type="button" hidden>다음 &gt;</button></div></div>
+  <div class="overlay" id="quiz-overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog-head"><div><p class="dialog-kicker" id="dialog-level"></p><p id="quiz-progress" class="quiz-progress" aria-label="문제 진행 상황"></p><h2 id="dialog-title"></h2></div><button type="button" class="close" id="close-quiz" aria-label="퀴즈 닫기">×</button></div><div id="answers"></div><p class="feedback" id="feedback" aria-live="polite"></p><details id="quiz-explanation" class="quiz-explanation" hidden><summary>해설</summary><p id="quiz-explanation-copy"></p></details><button class="quiz-next" id="next-quiz" type="button" hidden>다음 &gt;</button></div></div>
   <div class="overlay" id="share-overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="share-title"><div class="dialog-head"><div><h2 id="share-title">연속 퀴즈 배지 공유하기</h2></div><button type="button" class="close" id="close-share" aria-label="공유 창 닫기">×</button></div><div class="share-list"><button class="share-option ig" type="button" data-share="instagram">Instagram에 공유하기</button><button class="share-option kakao" type="button" data-share="kakao">카카오톡에 공유하기</button><button class="share-option x" type="button" data-share="x">X에 공유하기</button></div><p class="share-status" id="share-status" aria-live="polite"></p></div></div>
   <div class="overlay" id="product-overlay" hidden><div class="dialog product-dialog" role="dialog" aria-modal="true" aria-labelledby="product-title"><div class="dialog-head"><h2 id="product-title">상품 상세</h2><button type="button" class="close" id="close-product" aria-label="상품 창 닫기">×</button></div><img class="product-dialog-img" id="product-image" src="" alt=""><p class="product-dialog-shop" id="product-shop">조대커피</p><h3 id="product-name"></h3><p class="product-dialog-price" id="product-price"></p><button class="buy-button" id="buy-product" type="button">구매하기</button><p class="buy-error" id="buy-error" role="status" aria-live="polite"></p></div></div>
-  <div class="overlay" id="sample-overlay" hidden><div class="dialog sample-dialog" role="dialog" aria-modal="true" aria-labelledby="sample-title" aria-describedby="sample-description"><h2 id="sample-title"><strong>애플리케이션 샘플 안내</strong></h2><ul id="sample-description" class="sample-copy"><li>이 샘플은 ‘폴리워드’라는 정책 퀴즈 리워드 애플리케이션 기획의 일부를 구현한 샘플로 유저 정보가 임의로 설정되어 있으며, 퀴즈, 숏폼 영상들이 저희 팀이 설정한 몇 개만 표시됩니다.</li><li>간단히 퀴즈를 풀어 보시고, 메뉴를 살펴보면서 앱이 사용하기 쉬운지, 매일 접속해서 할 만한 정도로 접근성이 좋은지 확인해주세요.</li></ul><button id="sample-confirm" class="buy-button" type="button">확인했습니다</button></div></div>
+  <div class="overlay" id="sample-overlay" hidden><div class="dialog sample-dialog" role="dialog" aria-modal="true" aria-labelledby="sample-title" aria-describedby="sample-description"><h2 id="sample-title"><strong>애플리케이션 샘플 안내</strong></h2><ul id="sample-description" class="sample-copy"><li>이 샘플은 ‘폴리워드’라는 정책 퀴즈 리워드 애플리케이션의 기획의 일부를 구현한 샘플로 유저 정보, 퀴즈, 숏폼 영상들이 저희 팀이 설정한 몇 개만 표시됩니다.</li><li>간단히 퀴즈를 풀어 보시고, 메뉴를 살펴보면서 앱이 사용하기 쉬운지, 매일 접속해서 할 만한 정도로 접근성이 좋은지 확인해주세요.</li></ul><button id="sample-confirm" class="buy-button" type="button">확인했습니다</button></div></div>
   <div class="overlay quit-overlay" id="quit-overlay" hidden><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="quit-title" aria-describedby="quit-description"><h2 id="quit-title">퀴즈를 그만두시겠습니까?</h2><p id="quit-description" class="quit-copy">한번 그만두면 오늘은 이 난이도의 퀴즈를 다시 풀 수 없습니다.</p><div class="quit-buttons"><button id="quit-yes" type="button">예</button><button id="quit-no" type="button">아니오</button></div></div></div>
   <div class="overlay" id="preparing-overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="preparing-title"><h2 id="preparing-title">준비 중입니다</h2><button type="button" class="buy-button" id="preparing-confirm">확인</button></div></div>
+  <div class="overlay" id="point-history-overlay" hidden><div class="dialog history-dialog" role="dialog" aria-modal="true" aria-labelledby="point-history-title"><div class="dialog-head"><h2 id="point-history-title">포인트 내역</h2><button class="close" id="close-point-history" type="button" aria-label="포인트 내역 닫기">×</button></div><ul id="point-history-list" class="history-list"></ul></div></div>
+<div class="overlay" id="video-history-overlay" hidden><div class="dialog history-dialog" role="dialog" aria-modal="true" aria-labelledby="video-history-title"><div class="dialog-head"><h2 id="video-history-title">영상 시청 내역</h2><button class="close" id="close-video-history" type="button" aria-label="영상 시청 내역 닫기">×</button></div><ul id="video-history-list" class="history-list"></ul></div></div>
+  <div class="overlay" id="settings-overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="dialog-head"><h2 id="settings-title">설정</h2><button type="button" class="close" id="close-settings" aria-label="설정 닫기">×</button></div><div class="notification-row"><div><p class="notification-label" id="notification-label">알림 설정</p><p class="notification-description">PUSH 알림을 수신합니다.</p></div><button type="button" class="notification-toggle" id="notification-toggle" role="switch" aria-checked="false" aria-labelledby="notification-label"><span aria-hidden="true"></span></button></div></div></div>
   <script>
 (function () {
   'use strict';
@@ -125,6 +155,10 @@
       var saved=JSON.parse(window.localStorage.getItem(storageKey));
       if(saved && typeof saved.points==='number' && isFinite(saved.points) && saved.points>=0 && saved.points<=9007199254740991 && Math.floor(saved.points)===saved.points && saved.days && typeof saved.days==='object')sampleState=saved;
     }catch(ignore){}
+    if(!Array.isArray(sampleState.pointHistory))sampleState.pointHistory=[];
+    sampleState.pointHistory=sampleState.pointHistory.filter(function(entry){return entry && (entry.level==='mild'||entry.level==='spicy') && entry.amount===(entry.level==='mild'?1:3);});
+    if(!Array.isArray(sampleState.videoHistory))sampleState.videoHistory=[];
+    sampleState.videoHistory=sampleState.videoHistory.filter(function(entry,index,list){return entry && typeof entry.url==='string' && list.map(function(x){return x && x.url;}).indexOf(entry.url)===index;});
     function saveSample(){try{window.localStorage.setItem(storageKey,JSON.stringify(sampleState));}catch(ignore){}}
     function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 
@@ -184,11 +218,12 @@
         {question:'문화누리카드는 어떤 활동을 지원할까요?',choices:['① 문화예술·국내여행·체육 활동','② 자동차 구매','③ 해외 주식 투자'],correct:0}
       ]},
       spicy:{label:'매운맛 퀴즈',reward:3,questions:[
-        {question:'헌법에 따르면, 현재 북한이 차지하고 있는 땅도 대한민국의 영토로 규정하고 있다.',choices:['① 예','② 아니오'],correct:0},
+        {question:'대통령이 재의요구권을 사용한 법률안을 국회에서 다시 의결시키려면 필요한 조건은 얼마일까요?',choices:['① 재적 의원 2/3 이상 찬성','② 출석 의원 2/3 이상 찬성','③ 재적 의원 과반 찬성'],correct:1},
         {question:'출산휴가 급여, 육아휴직 급여를 신청하는 사이트 이름은 무엇일까요?',choices:['① 정부24','② 고용24','③ 워크넷24'],correct:1},
-        {question:'역대 남북정상회담 중 두 번째로 이루어진 회담 당시 우리나라의 대통령 이름은?',choices:['① 김대중','② 노무현','③ 문재인'],correct:1}
+        {question:'고향이 광주이고, 현재 서울에 거주하고 있는 직장인 A씨가 횡성 한우를 받고 싶어 횡성군에 고향사랑기부를 하려고 합니다. 가능할까요?',choices:['① 예','② 아니오'],correct:0}
       ]}
     };
+    var quizExplanations={"mild": ["'여야'는 대통령이 속한 정당인 '여당'과 그렇지 않은 정당인 '야당'을 뜻합니다. 뉴스에서 흔히 가리키는 '여야'는 여당과 야당 중에 제일 큰 정당인 '제1야당' 두 정당을 표현하는 단어입니다.", "김정은은 김정일의 사망 직후인 2011년 말부터 북한의 지도자 자리에 앉게 되었고, 시진핑은 2012년부터 중국의 지도자 자리에 앉게 되어 현재까지 지속되고 있습니다. 블라디미르 푸틴은 2000년부터 2008년까지, 그리고 2012년부터 현재까지 총 22년 정도를 러시아 대통령으로 재임한 상태입니다. 그러므로 블라디미르 푸틴이 지도자 자리에 제일 오래 머물러 있다고 볼 수 있습니다.", "'문화누리카드'는 문화체육관광부에서 기초생활수급자, 차상위계층을 대상으로 국내 문화예술, 관광, 체육활동을 지원하는 카드입니다. 2026년 기준 1인당 1년에 15만원을 지원하고 있습니다."], "spicy": ["재의요구권을 사용한 법률이 국회에서 다시 통과되려면 재적 의원 과반 출석에 출석 의원의 2/3 이상 찬성이 필요합니다. 모든 의원이 출석했다고 가정했을 경우, 재의결에 필요한 찬성 의원 수는 200명 이상입니다.", "출산휴가 급여, 육아휴직 급여를 신청하는 사이트는 한국고용정보원에서 운영하는 '고용24'입니다. '정부24'는 민원 서류 발급 등을 제공하는 서비스이고, '워크넷'은 고용24 이전에 시행하던 서비스로, 현재는 서비스가 종료되었습니다.", "고향사랑기부제는 자신의 거주지를 제외한 모든 지방자치단체에 기부할 수 있습니다. 그러므로 고향이 광주이더라도, 횡성군에 고향사랑기부를 할 수 있습니다."]};
     var quizSession=null,quitFocus=null;
     function updateQuizButtons() {
       var used=sampleState.days[dayKey()] || {};
@@ -201,6 +236,8 @@
     function renderQuestion() {
       var session=quizSession,set=quizSets[session.level],q=set.questions[session.index],box=id('answers');
       session.answered=false;
+      id('quiz-explanation').hidden=true;id('quiz-explanation').open=false;
+      id('quiz-explanation-copy').textContent=quizExplanations[session.level][session.index];
       id('dialog-level').textContent=set.label;id('dialog-level').style.color=session.level==='spicy'?'#b7442f':'#416ee5';
       id('quiz-progress').textContent=(session.index+1)+' / 3';id('dialog-title').textContent=q.question;
       while(box.firstChild)box.removeChild(box.firstChild);
@@ -213,15 +250,17 @@
           all('button',box).forEach(function(b,j){b.disabled=true;if(j===q.correct)b.classList.add('correct');});
           var feedback=id('feedback');
           if(index===q.correct){
+            sampleState.pointHistory.push({level:session.level,amount:set.reward,question:session.index+1,day:dayKey(),at:new Date().getTime()});
             sampleState.hasCorrectAnswer=true;
             window.Poliward.points=userPoints+set.reward;
             updateStreak();
             var reward=document.createElement('span');reward.className='quiz-reward';reward.textContent='+ '+set.reward+'P';
-            var text=document.createElement('span');text.className='quiz-correct-copy';text.textContent='정답입니다! 포인트를 획득했습니다!';
+            var text=document.createElement('span');text.className='quiz-correct-copy';text.textContent='정답입니다! 포인트를 획득했습니다! 정답은 '+q.choices[q.correct]+'입니다.';
             feedback.appendChild(reward);feedback.appendChild(text);
           }else{
             button.classList.add('wrong');feedback.classList.add('no');feedback.textContent='오답입니다. 정답은 '+q.choices[q.correct]+'입니다.';
           }
+          id('quiz-explanation').hidden=false;
           id('next-quiz').hidden=false;
         });box.appendChild(button);
       });
@@ -247,7 +286,47 @@
     listen(id('quit-overlay'),'click',function(e){if(e.target===id('quit-overlay'))cancelQuit();});
     listen(id('quit-yes'),'click',function(){id('quit-overlay').hidden=true;activeModal=id('quiz-overlay');finishQuiz();});
     listen(id('sample-confirm'),'click',closeModal);
-    all('.profile-menu button').forEach(function(button){listen(button,'click',function(){if(activeModal)return;openModal('preparing-overlay','preparing-confirm');});});
+    all('.profile-menu button').forEach(function(button){listen(button,'click',function(){
+      if(activeModal)return;
+      var label=button.textContent.trim();
+      if(label==='포인트 내역'){renderPointHistory();openModal('point-history-overlay','close-point-history');}
+      else if(label==='영상 시청 내역'){renderVideoHistory();openModal('video-history-overlay','close-video-history');}
+      else if(label==='설정')openModal('settings-overlay','close-settings');
+      else openModal('preparing-overlay','preparing-confirm');
+    });});
+    function clearHistoryList(name){var box=id(name);while(box.firstChild)box.removeChild(box.firstChild);return box;}
+    function emptyHistory(box,message){var text=document.createElement('li');text.className='history-empty';text.textContent=message;box.appendChild(text);}
+    function renderPointHistory(){
+      var box=clearHistoryList('point-history-list');
+      if(!sampleState.pointHistory.length){emptyHistory(box,'아직 기록된 퀴즈 적립 내역이 없습니다.');return;}
+      sampleState.pointHistory.slice().reverse().forEach(function(entry){
+        var row=document.createElement('li');row.className='point-history-row';
+        var title=document.createElement('span');title.textContent=(entry.level==='mild'?'순한맛':'매운맛')+' 난이도 퀴즈 정답';
+        var amount=document.createElement('strong');amount.textContent='+'+entry.amount+'P';
+        row.appendChild(title);row.appendChild(amount);box.appendChild(row);
+      });
+    }
+    function renderVideoHistory(){
+      var box=clearHistoryList('video-history-list');
+      if(!sampleState.videoHistory.length){emptyHistory(box,'아직 기록된 영상 시청 내역이 없습니다.');return;}
+      sampleState.videoHistory.forEach(function(entry){
+        var item=shortItems.filter(function(video){return video.url===entry.url;})[0];if(!item)return;
+        var row=document.createElement('li'),link=document.createElement('a');link.className='video-history-link';link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
+        var title=document.createElement('span');title.className='video-history-title';title.textContent=item.title;
+        var agency=document.createElement('span');agency.className='video-history-agency';agency.textContent=item.agency;
+        link.appendChild(title);link.appendChild(agency);row.appendChild(link);box.appendChild(row);
+      });
+    }
+    ['point-history','video-history'].forEach(function(name){
+      listen(id('close-'+name),'click',closeModal);
+      listen(id(name+'-overlay'),'click',function(e){if(e.target===id(name+'-overlay'))closeModal();});
+    });
+    listen(id('close-settings'),'click',closeModal);
+    listen(id('settings-overlay'),'click',function(e){if(e.target===id('settings-overlay'))closeModal();});
+    // Visual sample only: no notification permission, subscription, or network request.
+    listen(id('notification-toggle'),'click',function(){
+      this.setAttribute('aria-checked',String(this.getAttribute('aria-checked')!=='true'));
+    });
     listen(id('preparing-confirm'),'click',closeModal);
     listen(id('preparing-overlay'),'click',function(e){if(e.target===id('preparing-overlay'))closeModal();});
     updateQuizButtons();
@@ -286,7 +365,7 @@
     listen(document,'keydown',function (e) {
       if(!activeModal)return;if(e.key==='Escape'){e.preventDefault();if(activeModal===id('sample-overlay'))return;if(activeModal===id('quit-overlay'))cancelQuit();else if(activeModal===id('quiz-overlay'))requestQuit();else closeModal();return;}
       if(e.key==='Tab') {
-        var items=all('button:not(:disabled)',activeModal).filter(function(b){return !b.hidden;}),first=items[0],last=items[items.length-1];
+        var items=all('button:not(:disabled), a[href], summary',activeModal).filter(function(el){var parent=el;while(parent && parent!==activeModal){if(parent.hidden)return false;parent=parent.parentElement;}return true;}),first=items[0],last=items[items.length-1];
         if(e.shiftKey && document.activeElement===first){e.preventDefault();focus(last);}else if(!e.shiftKey && document.activeElement===last){e.preventDefault();focus(first);}
       }
     });
@@ -330,8 +409,13 @@
         if(generation!==shortGeneration)return;e.target.mute();if(shortActive && !activeModal)e.target.playVideo();else e.target.pauseVideo();
       },onStateChange:function(e){if(generation===shortGeneration && e.data===1 && (!shortActive || activeModal || document.hidden))e.target.pauseVideo();}}});
     }
+    function recordVideoVisit(item){
+      if(sampleState.videoHistory.some(function(entry){return entry.url===item.url;}))return;
+      sampleState.videoHistory.push({url:item.url,at:new Date().getTime()});saveSample();
+    }
     function renderShort(){
       destroyShort();shortLoaded=true;var item=shortItems[shortIndex];
+      recordVideoVisit(item);
       shortCard.setAttribute('aria-label',(shortIndex+1)+'번째 영상');
       if(item.mp4){
         nativePlayer=document.createElement('video');nativePlayer.src=item.mp4;nativePlayer.controls=true;nativePlayer.muted=true;nativePlayer.defaultMuted=true;nativePlayer.autoplay=true;nativePlayer.loop=true;
