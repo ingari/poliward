@@ -169,6 +169,26 @@
     @media(prefers-reduced-motion:reduce){.nav .tab,.nav .icon-box{transition:none}.nav .tab:active{transform:none}}
     @media(prefers-reduced-transparency:reduce){.nav{background:#edf2fa;-webkit-backdrop-filter:none;backdrop-filter:none}.tab[aria-selected="true"]{background:#fff}}
     @media(forced-colors:active){.nav{border:1px solid CanvasText;background:Canvas}.tab[aria-selected="true"]{outline:2px solid Highlight;color:Highlight}}
+
+    /* Draggable Liquid Glass-inspired selection with accessible native tabs. */
+    .nav{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+    .nav .tab{z-index:1;touch-action:pan-y}
+    .glass-selection{position:absolute;left:0;pointer-events:none;z-index:0;border-radius:27px;opacity:0;
+      background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(210,229,255,.76));
+      box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(111,148,209,.15),0 3px 10px rgba(62,98,160,.12);
+      transition:transform .30s cubic-bezier(.2,.85,.25,1.1),width .25s,height .25s,opacity .15s;
+      will-change:transform}
+    .glass-enhanced .glass-selection{opacity:1}
+    .glass-enhanced .tab[aria-selected="true"]{background:transparent;box-shadow:none}
+    .glass-enhanced .tab:active{transform:none}
+    .glass-dragging{cursor:grabbing}
+    .glass-dragging .glass-selection{transition:none;box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px rgba(111,148,209,.17),0 5px 14px rgba(62,98,160,.17)}
+    .glass-dragging .tab{color:#536077}
+    .glass-dragging .tab.glass-preview{color:#2859be}
+    @media(hover:hover){.glass-enhanced .tab:hover{background:transparent}}
+    @media(prefers-reduced-motion:reduce){.glass-selection{transition:none}}
+    @media(prefers-reduced-transparency:reduce){.glass-selection{background:#fff}}
+    @media(forced-colors:active){.glass-selection{border:2px solid Highlight;background:Canvas}.glass-enhanced .tab[aria-selected="true"]{outline:2px solid Highlight}}
   </style>
 </head>
 <body>
@@ -264,6 +284,7 @@
       screens.forEach(function (screen) {screen.hidden=screen.id!=='screen-'+name;});
       id('main').scrollTop=0;
       if(name==='shortform')enterShort();else leaveShort();
+      syncGlassSelection();
     }
     function openModal(name, closeButton) {
       if(shortActive)pauseShort();
@@ -570,6 +591,76 @@
     listen(shortCard,'keydown',function(e){if(e.target!==shortCard || activeModal)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();advanceShort(e.key==='ArrowUp'?1:-1);}});
     listen(document,'visibilitychange',function(){if(document.hidden)pauseShort();});
     window.Poliward.shortform={setSource:function(number,url){if(number<1 || number>6 || Math.floor(number)!==number || !/^https:\/\//.test(url))throw new TypeError('영상 번호(1~6)와 HTTPS 영상 주소를 확인해 주세요.');shortItems[number-1].mp4=url;if(shortActive && shortIndex===number-1)renderShort();},getCurrent:function(){return shortIndex+1;}};
+
+    // Sliding glass indicator: preview while dragging, switch tabs only on release.
+    var glassNav=document.querySelector('.nav'),glassPill=document.createElement('span');
+    glassPill.className='glass-selection';glassPill.setAttribute('aria-hidden','true');glassNav.insertBefore(glassPill,glassNav.firstChild);
+    var glassDrag=null,glassSuppressUntil=0,glassReady=false;
+    function glassBounds(){
+      var navRect=glassNav.getBoundingClientRect();
+      return tabs.map(function(tab){var r=tab.getBoundingClientRect();return {left:r.left-navRect.left-glassNav.clientLeft,top:r.top-navRect.top-glassNav.clientTop,width:r.width,height:r.height,center:r.left+r.width/2};});
+    }
+    function glassPaint(box,left){
+      glassPill.style.width=box.width+'px';glassPill.style.height=box.height+'px';
+      glassPill.style.top=box.top+'px';glassPill.style.transform='translateX('+left+'px)';
+    }
+    function syncGlassSelection(){
+      if(!glassReady || glassDrag)return;
+      var boxes=glassBounds(),index=0;
+      tabs.forEach(function(tab,i){if(tab.getAttribute('aria-selected')==='true')index=i;});
+      glassPaint(boxes[index],boxes[index].left);
+    }
+    function glassNearest(x){var boxes=glassBounds(),best=0;boxes.forEach(function(box,i){if(Math.abs(box.center-x)<Math.abs(boxes[best].center-x))best=i;});return best;}
+    function glassPreview(index){tabs.forEach(function(tab,i){tab.classList.toggle('glass-preview',i===index);});}
+    function glassStart(x,y,pointer){
+      if(activeModal || glassDrag)return false;
+      var index=glassNearest(x),boxes=glassBounds(),selected=0;
+      tabs.forEach(function(tab,i){if(tab.getAttribute('aria-selected')==='true')selected=i;});
+      glassDrag={startX:x,startY:y,x:x,moved:false,pointer:pointer,index:index,selected:selected,box:boxes[selected]};
+      return true;
+    }
+    function glassMove(x,y){
+      if(!glassDrag)return false;
+      if(activeModal){glassEnd(true);return false;}
+      var d=glassDrag,dx=x-d.startX,dy=y-d.startY;
+      if(!d.moved){
+        if(Math.abs(dx)<7)return false;
+        if(Math.abs(dy)>Math.abs(dx)*1.5){glassEnd(true);return false;}
+        d.moved=true;glassNav.classList.add('glass-dragging');
+      }
+      d.x=x;d.index=glassNearest(x);
+      var boxes=glassBounds(),left=d.box.left+dx;
+      left=Math.max(boxes[0].left,Math.min(boxes[boxes.length-1].left,left));
+      glassPaint(d.box,left);glassPreview(d.index);return true;
+    }
+    function glassEnd(cancel){
+      if(!glassDrag)return;
+      var d=glassDrag;glassDrag=null;glassNav.classList.remove('glass-dragging');glassPreview(-1);
+      if(d.moved){glassSuppressUntil=Date.now()+450;if(!cancel && !activeModal)selectTab(tabs[d.index].getAttribute('data-tab'));}
+      syncGlassSelection();
+    }
+    glassNav.addEventListener('click',function(e){if(Date.now()<glassSuppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+    if(window.PointerEvent){
+      listen(glassNav,'pointerdown',function(e){if(e.isPrimary===false || (e.pointerType==='mouse' && e.button!==0))return;glassStart(e.clientX,e.clientY,e.pointerId);});
+      listen(window,'pointermove',function(e){if(!glassDrag || glassDrag.pointer!==e.pointerId)return;if(glassMove(e.clientX,e.clientY)){e.preventDefault();if(glassNav.setPointerCapture)try{glassNav.setPointerCapture(e.pointerId);}catch(ignore){}}});
+      listen(window,'pointerup',function(e){if(!glassDrag || glassDrag.pointer!==e.pointerId)return;var moved=glassDrag.moved;glassEnd(false);if(moved)e.preventDefault();});
+      listen(window,'pointercancel',function(e){if(glassDrag && glassDrag.pointer===e.pointerId)glassEnd(true);});
+      listen(glassNav,'lostpointercapture',function(){if(glassDrag)glassEnd(true);});
+    }else{
+      glassNav.addEventListener('touchstart',function(e){if(e.touches.length===1)glassStart(e.touches[0].clientX,e.touches[0].clientY,'touch');else glassEnd(true);},{passive:true});
+      window.addEventListener('touchmove',function(e){if(!glassDrag || glassDrag.pointer!=='touch')return;if(e.touches.length!==1){glassEnd(true);return;}if(glassMove(e.touches[0].clientX,e.touches[0].clientY))e.preventDefault();},{passive:false});
+      listen(window,'touchend',function(){if(glassDrag && glassDrag.pointer==='touch')glassEnd(false);});
+      listen(window,'touchcancel',function(){glassEnd(true);});
+      listen(glassNav,'mousedown',function(e){if(e.button===0)glassStart(e.clientX,e.clientY,'mouse');});
+      listen(window,'mousemove',function(e){if(glassDrag && glassDrag.pointer==='mouse' && glassMove(e.clientX,e.clientY))e.preventDefault();});
+      listen(window,'mouseup',function(){if(glassDrag && glassDrag.pointer==='mouse')glassEnd(false);});
+    }
+    listen(window,'blur',function(){glassEnd(true);});
+    listen(window,'resize',function(){glassEnd(true);syncGlassSelection();});
+    listen(window,'orientationchange',function(){glassEnd(true);setTimeout(syncGlassSelection,100);});
+    glassReady=true;glassNav.classList.add('glass-enhanced');syncGlassSelection();
+    setTimeout(syncGlassSelection,0);
+    if(document.fonts && document.fonts.ready)document.fonts.ready.then(syncGlassSelection);
 
     refreshDate();setInterval(refreshDate,60000);
     listen(document,'visibilitychange',function () {if(!document.hidden){refreshDate();sizeViewport();}});
